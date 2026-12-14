@@ -1,6 +1,6 @@
 # River
 
-The Rogue as moving water, live from the U.S. Geological Survey's river gauges. Leave it open on a shelf and glance at it.
+Any river, lake or creek in the U.S. as moving water, live from the U.S. Geological Survey's gauges. It opens on the Rogue. Leave it open on a shelf and glance at it.
 
 **Use it:** https://mgilvryallen.github.io/river/
 
@@ -9,7 +9,8 @@ The Rogue as moving water, live from the U.S. Geological Survey's river gauges. 
 - **What colour:** clear green at low water, blue-green around the usual, silty brown as it climbs or rises fast. Cold water leans a little bluer.
 - **The past week** is a faint line across the screen, a week ago at the left and now at the right.
 - **The words:** today's flow in cubic feet a second, how it compares with the usual for the date (or "lower than any Dec 14 in 87 years of records"), whether it's rising or falling, the water temperature where the gauge measures it, and the time of the reading. Tap the water to hide them.
-- **Pick a gauge:** tap the river's name. The Rogue from Prospect down to Agness, the Applegate, Illinois, Bear Creek and others, and the Chetco, each with its flow right now. Any other USGS gauge by its site number.
+- **Pick any water:** tap the name. Type a river, lake or creek ("Klamath", "Lake Tahoe") and pick from the gauges reporting right now, or tap **near me** for the closest ones. A USGS site number works too. Your picks stay at the top of the list, above the Rogue, Applegate, Illinois and Chetco gauges.
+- **Lakes** show their level instead of a flow, in feet against the usual for the date, and their water lies still.
 - Opens on the Rogue at Grants Pass, then remembers your gauge. Link to one with `mgilvryallen.github.io/river/#site=14359000` (Gold Ray).
 - New readings every 15 minutes. Recent readings are provisional and the USGS can revise them.
 - **Keep the screen on** (in the gauge list) to leave it out like a picture.
@@ -23,7 +24,7 @@ It opens offline too, with the last readings it had.
 
 ## Make your own copy
 
-Click **Use this template** on GitHub, then **Settings → Pages**, source `main`. Everything is in `index.html`. Change `GAUGES` and `DEFAULT_SITE` for your own river. The data comes from the USGS Water Data APIs (`api.waterdata.usgs.gov`) and needs no key at this rate.
+Click **Use this template** on GitHub, then **Settings → Pages**, source `main`. Everything is in `index.html`. Change `GAUGES` (the starting list) and `DEFAULT_SITE` for your own river. The data comes from the USGS Water Data APIs (`api.waterdata.usgs.gov`) and needs no key at this rate.
 
 ## Adding sound
 
@@ -32,7 +33,7 @@ Everything the picture draws from is in `window.River`, so a sound layer can plu
 ```js
 River.addLayer({
     // A new reading came in (or the gauge changed)
-    update(state) { /* state.flow, state.level, state.ratio, state.speed, state.turbidity, state.trend, state.tempC, state.week */ },
+    update(state) { /* state.value, state.kind ('flow' or 'level'), state.still, state.level, state.ratio, state.speed, state.turbidity, state.trend, state.tempC, state.week */ },
     // Every frame, with the eased values the picture is showing right now
     frame(dt, state, motion) { /* motion.level, motion.speed, motion.turbidity: 0..1, ~1, 0..1 */ }
 });

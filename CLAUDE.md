@@ -21,6 +21,12 @@ list to match (it's only shown if the manifest can't be read).
   - newest readings: `ogcapi/v1/collections/latest-continuous/items` (every 15 minutes while open)
   - past week of flow: `ogcapi/v1/collections/continuous/items?parameter_code=00060&time=P7D` (every 6 hours at most)
   - this date's history: `statistics/v0/observationNormals` (once a day per gauge)
+  - search: `monitoring-locations` with a CQL2 `filter` of `monitoring_location_name LIKE '%WORD%'` (names are in
+    capitals; there's no ILIKE), then `latest-continuous` for those ids to keep only gauges reporting now
+  - near me: `latest-continuous` with a `bbox`, geometry on, then names from `monitoring-locations`
+- Gauges with flow (00060) are drawn by flow on a log scale. Gauges without it (lakes, mostly) are drawn by level:
+  lake elevation (62614, 62615, 72275, 00062) or gage height (00065), in plain feet. Lakes (site type LK, or an
+  elevation code) lie still.
   The old `waterservices.usgs.gov` is being shut down in early 2027; don't go back to it.
 - Keep requests few: without a key the USGS allows only light use. Everything is cached in
   `localStorage` (`river.*`) so the page opens offline with the last readings.
