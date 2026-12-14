@@ -1622,7 +1622,7 @@
     function spawn(sp, s, now) {
         const col = H - yForLevel(River.motion.level);
         const scale = clamp(W / 420, 0.8, 1.5) * 1.35;
-        let L = sp.size * scale;
+        let L = Math.min(sp.size * scale, W * 0.42);
         const surface = ['beaver', 'otter', 'muskrat', 'seal', 'alligator'].includes(sp.kind);
         // Too shallow to fit it on the screen: shrink it a little, or wait for another time
         const room = surface ? col : col - 16;
@@ -1680,7 +1680,7 @@
             c.x += (c.dir * c.v + current * carried * (c.dir < 0 ? 0.6 : 1)) * dt;
             const sy = surfaceY(c.x, t, base, m);
             const col = H - sy;
-            const y = c.surface ? sy : sy + 10 + c.depth * Math.max(0, col - 20);
+            const y = c.surface ? sy : Math.min(sy + 10 + c.depth * Math.max(0, col - 20), H - c.L * 0.14 - 6);   // keep its belly on the screen
             const fade = clamp((now - c.born) / 1.5, 0, 1);
             if (c.surface) {
                 drawSurface(c, y, t, deep, seen * fade, night, water);
@@ -1846,12 +1846,13 @@
         const marks = sp.marks;
         if (marks === 'spots' || marks === 'scutes') {
             ctx.fillStyle = darker;
-            const n = marks === 'scutes' ? 7 : Math.max(5, Math.round(L / 6));
+            const n = marks === 'scutes' ? 11 : Math.max(5, Math.round(L / 6));
             for (let i = 0; i < n; i++) {
                 const u = marks === 'scutes' ? i / (n - 1) : ((i * 0.618 + c.ph) % 1);
                 const px = tailBase + 4 + u * (head - tailBase - 6);
                 const py = marks === 'scutes' ? -D * 0.32 : -D * 0.3 + ((i * 0.37 + c.ph * 0.13) % 1) * D * 0.45;
-                ctx.beginPath(); ctx.arc(px, py, Math.max(0.6, L * (marks === 'scutes' ? 0.018 : 0.011)), 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(px, py, Math.max(0.6, L * (marks === 'scutes' ? 0.008 : 0.011)), 0, Math.PI * 2); ctx.fill();
+                if (marks === 'scutes') { ctx.beginPath(); ctx.arc(px, 0, Math.max(0.6, L * 0.006), 0, Math.PI * 2); ctx.fill(); }
             }
         } else if (marks === 'parr' || marks === 'bars') {
             ctx.fillStyle = darker;
