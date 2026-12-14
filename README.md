@@ -9,7 +9,7 @@ Any river, lake or creek in the U.S. as moving water, live from the U.S. Geologi
 - **What colour:** clear green at low water, blue-green around the usual, silty brown as it climbs or rises fast. Cold water leans a little bluer.
 - **The past week** is a faint line across the screen, a week ago at the left and now at the right.
 - **The words:** today's flow in cubic feet a second, how it compares with the usual for the date (or "lower than any Dec 14 in 87 years of records"), whether it's rising or falling, the water temperature where the gauge measures it, and the time of the reading. Tap the water to hide them.
-- **Pick any water:** tap the name. Type a river, lake or creek ("Klamath", "Lake Tahoe") and pick from the gauges reporting right now, or tap **near me** for the closest ones. A USGS site number works too. Your picks stay at the top of the list, above the Rogue, Applegate, Illinois and Chetco gauges.
+- **Pick any water:** tap the name. Type a river, lake or creek ("Klamath", "Lake Tahoe") and pick from the gauges reporting right now. A place works too ("Mt Ashland", "Bend, OR") and lists the gauges around it, or tap **near me** for the closest ones. A USGS site number works too. Your picks stay at the top of the list, above the Rogue, Applegate, Illinois and Chetco gauges.
 - **Lakes** show their level instead of a flow, in feet against the usual for the date, and their water lies still.
 - Opens on the Rogue at Grants Pass, then remembers your gauge. Link to one with `mgilvryallen.github.io/river/#site=14359000` (Gold Ray).
 - New readings every 15 minutes. Recent readings are provisional and the USGS can revise them.

@@ -24,6 +24,7 @@ list to match (it's only shown if the manifest can't be read).
   - search: `monitoring-locations` with a CQL2 `filter` of `monitoring_location_name LIKE '%WORD%'` (names are in
     capitals; there's no ILIKE), then `latest-continuous` for those ids to keep only gauges reporting now
   - near me: `latest-continuous` with a `bbox`, geometry on, then names from `monitoring-locations`
+  - place names: Open-Meteo's geocoding API (no key, CORS open) turns the typed text into a point, then the same `bbox` search lists gauges around it. Runs beside the name search; its nearby list shows when fewer than 5 gauges match by name. Mt/Mount, St/Saint, Ft/Fort and similar are treated as the same word in both searches. A trailing state ("or", "oregon") narrows the place, and places within 400 km of the last water picked (or near me) win over same-named ones elsewhere
 - Gauges with flow (00060) are drawn by flow on a log scale. Gauges without it (lakes, mostly) are drawn by level:
   lake elevation (62614, 62615, 72275, 00062) or gage height (00065), in plain feet. Lakes (site type LK, or an
   elevation code) lie still.

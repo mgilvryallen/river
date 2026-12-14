@@ -541,6 +541,21 @@
     const FILLER = new Set(['RIVER', 'R', 'RV', 'CREEK', 'CK', 'CR', 'C', 'LAKE', 'LK', 'THE', 'AT', 'A', 'NEAR', 'NR',
         'OF', 'AND', 'IN', 'ON', 'BELOW', 'BLW', 'ABOVE', 'ABV', 'FORK', 'FK', 'RESERVOIR', 'RES', 'STREAM', 'BROOK', 'BAYOU']);
 
+    // The same word written out or shortened, both ways round, since people and the USGS each use either
+    const SPELLINGS = [['MOUNT', 'MT'], ['MOUNTAIN', 'MTN'], ['SAINT', 'ST'], ['FORT', 'FT'], ['POINT', 'PT'], ['SPRINGS', 'SPGS'],
+        ['SPRING', 'SPG'], ['CANYON', 'CYN'], ['JUNCTION', 'JCT'], ['NATIONAL', 'NATL'], ['PEAK', 'PK'], ['ISLAND', 'IS'], ['VALLEY', 'VLY']];
+    const LONG = Object.fromEntries(SPELLINGS.map(([l, s]) => [s, l]));
+    const SHORT = Object.fromEntries(SPELLINGS);
+    const nameLike = w => `monitoring_location_name LIKE '%${w}%'`;
+    function termFilter(t) {
+        const other = SHORT[t] || LONG[t];
+        if (!other) return nameLike(t);
+        const parts = [t, other].map(w => w.length <= 3
+            ? `(monitoring_location_name LIKE '% ${w} %' OR monitoring_location_name LIKE '${w} %' OR monitoring_location_name LIKE '% ${w},%')`
+            : nameLike(w));
+        return `(${parts.join(' OR ')})`;
+    }
+
     async function searchWaters(query) {
         const words = query.toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
         let terms = words.filter(w => !FILLER.has(w));
@@ -548,7 +563,7 @@
         terms = terms.slice(0, 4);
         if (!terms.length) return [];
         const wantsLake = words.some(w => ['LAKE', 'LK', 'RESERVOIR', 'RES'].includes(w));
-        const filter = terms.map(t => `monitoring_location_name LIKE '%${t}%'`).join(' AND ') +
+        const filter = terms.map(termFilter).join(' AND ') +
             ` AND agency_code='USGS' AND site_type_code IN (${WATER_TYPES.map(t => `'${t}'`).join(',')})`;
         const json = await getJSON(OGC, `/collections/monitoring-locations/items?f=json&filter-lang=cql2-text` +
             `&filter=${encodeURIComponent(filter)}&properties=monitoring_location_name,site_type_code,state_name&skipGeometry=true&limit=400`);
@@ -560,17 +575,56 @@
         const ids = Object.keys(info);
         if (!ids.length) return [];
         const live = await fetchLiveFor(ids);
-        const first = terms[0];
+        const first = terms[0], firstOther = SHORT[first] || LONG[first];
         return Object.values(live).map(s => {
             const i = info[s.id];
             const name = i.raw.toUpperCase();
             let score = 0;
-            if (name.startsWith(first)) score += 4;                       // the river itself, before places named after it
+            if (name.startsWith(first) || (firstOther && name.startsWith(firstOther + ' '))) score += 4;   // the river itself, before places named after it
             if (wantsLake === (i.type === 'LK')) score += 3;
             if (s.code === DISCHARGE) score += 1;
             score += Math.min(2, Math.log10(Math.max(1, s.code === DISCHARGE ? s.value : 100)) / 2.5);   // bigger water first
             return { ...s, ...i, name: tidyName(i.raw, s.id), score };
         }).sort((a, b) => b.score - a.score).slice(0, 30);
+    }
+
+    // Any place name (a town, a mountain, a valley) to a point on the map, so the gauges around it can be shown.
+    // Open-Meteo's place search: free, no key, and it answers web pages directly.
+    const PLACES = 'https://geocoding-api.open-meteo.com/v1/search';
+    const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
+        DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana',
+        IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan',
+        MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire',
+        NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma',
+        OR: 'Oregon', PA: 'Pennsylvania', PR: 'Puerto Rico', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
+        TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia',
+        WI: 'Wisconsin', WY: 'Wyoming', ORE: 'Oregon', OREG: 'Oregon', CALIF: 'California', WASH: 'Washington' };
+    const STATE_NAMES = Object.values(STATES).map(n => n.toUpperCase());
+    const PLACE_STOP = new Set(['NEAR', 'NR', 'THE', 'AT', 'BY', 'AROUND', 'IN']);
+    const HOME = [42.4304, -123.3178];   // Grants Pass, until there's somewhere better to lean towards
+
+    async function findPlace(query) {
+        let words = query.toUpperCase().replace(/[^A-Z0-9' ]/g, ' ').split(/\s+/).filter(Boolean).filter(w => !PLACE_STOP.has(w));
+        // A state at the end ("ashland oregon", "ashland, or") narrows it down rather than being searched for
+        let state = null;
+        if (words.length > 1) {
+            const two = words.slice(-2).join(' ');
+            if (STATE_NAMES.includes(two)) { state = two; words = words.slice(0, -2); }
+            else if (STATE_NAMES.includes(words.at(-1))) { state = words.pop(); }
+            else if (STATES[words.at(-1)]) { state = STATES[words.pop()].toUpperCase(); }
+        }
+        if (!words.length) return null;
+        const text = words.map(w => LONG[w] || w).join(' ').toLowerCase();
+        const res = await fetch(`${PLACES}?name=${encodeURIComponent(text)}&count=20&countryCode=US&language=en&format=json`);
+        if (!res.ok) return null;
+        let found = ((await res.json()).results || []).filter(r => isFinite(r.latitude) && isFinite(r.longitude));
+        if (state) found = found.filter(r => (r.admin1 || '').toUpperCase() === state);
+        if (!found.length) return null;
+        // Lean towards places near the water you've been looking at, so "ashland" is the one down the road
+        const lean = store.get('lean') || HOME;
+        const close = found.find(r => distanceKm(lean[0], lean[1], r.latitude, r.longitude) < 400);
+        const r = close || found[0];
+        return { lat: r.latitude, lon: r.longitude, name: r.name, state: r.admin1 };
     }
 
     // Gauges near a point, nearest first
@@ -1310,15 +1364,21 @@
         }
     }
 
-    function renderResults(results, title) {
+    function renderResults(results, title, more) {
         const box = $('results');
         box.textContent = '';
         if (!results) return;
-        box.appendChild(heading(title));
-        for (const r of results) {
-            const where = r.km !== undefined ? `${r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)} km` : (r.state || '');
-            const now = [where, fmtReading(r.code, r.value)].filter(Boolean).join(' · ');
-            box.appendChild(row(r.id, r.name, now, () => chooseSite(r.id, r.name, r.type)));
+        const sections = [[title, results], ...(more || [])].filter(([, list]) => list && list.length);
+        for (const [heading_, list] of sections) {
+            box.appendChild(heading(heading_));
+            for (const r of list) {
+                const where = r.km !== undefined ? `${r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)} km` : (r.state || '');
+                const now = [where, fmtReading(r.code, r.value)].filter(Boolean).join(' · ');
+                box.appendChild(row(r.id, r.name, now, () => {
+                    if (r.coords) store.set('lean', [r.coords[1], r.coords[0]]);
+                    chooseSite(r.id, r.name, r.type);
+                }));
+            }
         }
         $('list').hidden = true;
     }
@@ -1355,19 +1415,34 @@
             return;
         }
         msg.textContent = 'Looking…';
-        try {
-            const results = await searchWaters(q);
+        // Gauges by name, and the place by that name if there is one, side by side
+        const [named, place] = await Promise.all([
+            searchWaters(q).catch(() => null),
+            findPlace(q).catch(() => null)
+        ]);
+        if (token !== searchToken) return;
+        let nearby = null;
+        if (place && (!named || named.length < 5)) {
+            msg.textContent = `Looking around ${place.name}…`;
+            nearby = await nearbyWaters(place.lat, place.lon).catch(() => null);
             if (token !== searchToken) return;
-            if (!results.length) {
-                msg.textContent = 'No live gauge by that name. Try one word of it, or a town nearby.';
-                $('results').textContent = '';
-                return;
-            }
-            msg.textContent = '';
-            renderResults(results, results.length === 30 ? 'First 30' : 'Found');
-        } catch {
-            if (token === searchToken) msg.textContent = 'Couldn’t reach the USGS just now.';
+            if (nearby && named) nearby = nearby.filter(n => !named.some(r => r.id === n.id));
         }
+        if (!named && !nearby) {
+            msg.textContent = 'Couldn’t reach the USGS just now.';
+            return;
+        }
+        if (!(named && named.length) && !(nearby && nearby.length)) {
+            msg.textContent = place
+                ? `No live gauges near ${place.name}.`
+                : 'Nothing by that name. Try one word of it, or a town nearby.';
+            $('results').textContent = '';
+            return;
+        }
+        msg.textContent = '';
+        const nearTitle = place ? `Near ${place.name}${place.state ? ', ' + place.state : ''}` : '';
+        if (named && named.length) renderResults(named, named.length === 30 ? 'First 30' : 'Found', [[nearTitle, nearby]]);
+        else renderResults(nearby, nearTitle);
     });
     $('q').addEventListener('input', () => { if (!$('q').value.trim()) { searchToken++; clearResults(); } });
 
@@ -1380,6 +1455,7 @@
             if (token !== searchToken) return;
             msg.textContent = 'Looking nearby…';
             try {
+                store.set('lean', [pos.coords.latitude, pos.coords.longitude]);
                 const results = await nearbyWaters(pos.coords.latitude, pos.coords.longitude);
                 if (token !== searchToken) return;
                 if (!results.length) { msg.textContent = 'No live gauges near you. The USGS only measures water in the U.S.'; return; }
