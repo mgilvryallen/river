@@ -1621,7 +1621,7 @@
 
     function spawn(sp, s, now) {
         const col = H - yForLevel(River.motion.level);
-        const scale = clamp(W / 420, 0.8, 1.5);
+        const scale = clamp(W / 420, 0.8, 1.5) * 1.35;
         let L = sp.size * scale;
         const surface = ['beaver', 'otter', 'muskrat', 'seal', 'alligator'].includes(sp.kind);
         // Too shallow to fit it on the screen: shrink it a little, or wait for another time
@@ -1643,7 +1643,7 @@
                 sp, L: L * (i ? rand(0.8, 1.05) : 1), dir,
                 x: dir < 0 ? W + L + i * L * rand(1.2, 2) : -L - i * L * rand(1.2, 2),
                 depth: clamp(depth + (i ? rand(-0.08, 0.08) : 0), 0.12, 0.9),
-                v: pace * (i ? rand(0.92, 1.08) : 1), ph: Math.random() * 10, born: now, surface
+                v: pace * (i ? rand(0.92, 1.08) : 1), ph: Math.random() * 10, born: now, surface, named: i === 0
             });
         }
         return true;
@@ -1691,7 +1691,7 @@
                 drawSwimmer(c, c.x, y + Math.sin(t * 0.8 + c.ph) * 3, t, tint, 0.78 * seen * fade);
                 ctx.restore();
             }
-            if (showName) {
+            if (showName && c.named) {
                 // The name follows it across the middle of the screen, faintly
                 const mid = 1 - Math.abs(c.x / W - 0.5) * 2;
                 const a = smooth(0, 0.35, mid) * 0.55 * fade;
@@ -1890,7 +1890,7 @@
         const { sp, L, dir } = c;
         const k = sp.kind;
         const body = rgb(mix(sp.col, night ? [20, 22, 20] : [40, 36, 30], 0.2), alpha);
-        const under = rgb(mix(sp.col, deep, 0.5), alpha * 0.7);
+        const under = rgb(mix(sp.col, deep, 0.62), alpha * 0.55);
         const pale = night ? [210, 220, 210] : [250, 246, 232];
 
         // Otters and seals dive now and then: down for a few seconds, then up again further on
@@ -1936,14 +1936,17 @@
         ctx.save();
         ctx.translate(c.x, y);
         ctx.scale(flip, 1);
-        // The wake: a pale V spreading behind
+        // The wake: ripples on the surface trailing behind, smaller and fainter the further back
         if (dive < 0.5) {
-            ctx.strokeStyle = rgb(pale, 0.45 * alpha * (1 - dive * 2));
+            ctx.lineCap = 'round';
             ctx.lineWidth = 1;
-            for (const sgn of [-1, 1]) {
+            for (let i = 0; i < 4; i++) {
+                const back = L * (0.15 + i * 0.28) + ((t * 30 + c.ph * 10) % (L * 0.28));
+                const len = L * (0.18 - i * 0.03);
+                ctx.strokeStyle = rgb(pale, 0.5 * alpha * (1 - dive * 2) * (1 - i / 4));
                 ctx.beginPath();
-                ctx.moveTo(L * 0.18, sgn * 1);
-                ctx.quadraticCurveTo(-L * 0.4, sgn * L * 0.06 + 2, -L * 1.1, sgn * L * 0.14 + 4);
+                ctx.moveTo(-back + len / 2, 1 + i * 0.6);
+                ctx.quadraticCurveTo(-back, -1.5, -back - len / 2, 1 + i * 0.6);
                 ctx.stroke();
             }
         }
