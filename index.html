@@ -1564,6 +1564,7 @@
     const Wild = { site: null, where: null, cast: null, active: [], nextSmall: 0, nextBig: 0 };
     River.wildlife = Wild;    // for poking at from the console
     const OFTEN = /[?&]creatures=often/.test(location.search);    // for checking the drawings: one every few seconds
+    const ONLY = new URLSearchParams(location.search).get('only');  // ?only=otter: just that one, from anywhere
 
     async function learnWhere(site) {
         const kept = store.get('where.' + site);
@@ -1661,6 +1662,10 @@
         }
         // Who fits depends on the water today too (a creek too low for salmon), so look again with each new reading
         if (Wild.where && s.value !== null && Wild.castAt !== s.time) { Wild.cast = castFor(Wild.where, s); Wild.castAt = s.time; }
+        if (ONLY && Wild.cast && !Wild.cast.only) {
+            const all = Object.values(FAUNA).flatMap(r => [...r.small, ...r.big]).filter(sp => sp.name.includes(ONLY));
+            if (all.length) Wild.cast = { small: all, big: all, only: true };
+        }
         if (Wild.cast && !document.hidden) {
             const one = list => list[Math.floor(Math.random() * list.length)];
             if (now > Wild.nextSmall) { spawn(one(Wild.cast.small), s, now); scheduleNext(now, 'nextSmall'); }
@@ -1698,7 +1703,7 @@
                 if (a > 0.01) {
                     ctx.font = '11px "Lumios Typewriter", Georgia, serif';
                     ctx.textAlign = 'center';
-                    const ty = c.surface ? y - c.L * 0.32 - 8 : y + c.L * 0.32 + 14;
+                    const ty = Math.min(H - 10, c.surface ? y - c.L * 0.32 - 8 : y + c.L * 0.32 + 14);
                     ctx.fillStyle = c.surface ? (night ? `rgba(239,232,214,${a})` : `rgba(74,63,47,${a})`) : `rgba(247,243,233,${a})`;
                     ctx.fillText(c.sp.name, c.x, ty);
                 }
