@@ -1,0 +1,29 @@
+# Keeping the front page current
+
+This app is one of the apps on https://mgilvryallen.github.io/ (repo `mgilvryallen/mgilvryallen.github.io`).
+The front page shows the `description` in this app's `manifest.webmanifest`, read live, so the
+manifest is where this app describes itself to the world.
+
+Whenever a change adds, removes or renames something a person using the app would notice, update
+in the same commit:
+
+- `description` in `manifest.webmanifest`: one to three plain sentences on what the app does and
+  its main features, in the same voice as the README. It is also the install prompt's text.
+- the matching `<meta name="description">` in `index.html` (same text).
+- the README's feature list.
+
+If you can also reach the front page repo, update this app's fallback `about` line in its `APPS`
+list to match (it's only shown if the manifest can't be read).
+
+# How it's built
+
+- One file, `index.html`. Data from the USGS Water Data APIs, no key:
+  - newest readings: `ogcapi/v1/collections/latest-continuous/items` (every 15 minutes while open)
+  - past week of flow: `ogcapi/v1/collections/continuous/items?parameter_code=00060&time=P7D` (every 6 hours at most)
+  - this date's history: `statistics/v0/observationNormals` (once a day per gauge)
+  The old `waterservices.usgs.gov` is being shut down in early 2027; don't go back to it.
+- Keep requests few: without a key the USGS allows only light use. Everything is cached in
+  `localStorage` (`river.*`) so the page opens offline with the last readings.
+- `window.River` is the seam for a sound layer: `addLayer({ update(state), frame(dt, state, motion) })`.
+  The drawing reads the same state, so sound and picture stay in step.
+- `sw.js` caches only this app's own files. Bump `CACHE` when files are added or removed.

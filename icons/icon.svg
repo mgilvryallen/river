@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="frame"><rect x="7.5" y="7.5" width="49" height="49" rx="8"/></clipPath>
+  </defs>
+  <rect width="64" height="64" fill="#f7f3e9"/>
+  <g clip-path="url(#frame)">
+    <path d="M6 34 C14 30.5 20 37.5 28 34 S42 30.5 50 34 S58 36 58 36 V58 H6 Z" fill="#34687a"/>
+    <path d="M6 34 C14 30.5 20 37.5 28 34 S42 30.5 50 34 S58 36 58 36" fill="none" stroke="#f7f3e9" stroke-opacity="0.7" stroke-width="1"/>
+    <g fill="none" stroke="#f7f3e9" stroke-linecap="round">
+      <path d="M14 40.5 q4 -1.2 8 0" stroke-opacity="0.55" stroke-width="1.1"/>
+      <path d="M30 43 q5 -1.4 10 0" stroke-opacity="0.45" stroke-width="1"/>
+      <path d="M41 39 q4 -1 7 0" stroke-opacity="0.5" stroke-width="1"/>
+      <path d="M19 47.5 q4 -1 8 0" stroke-opacity="0.32" stroke-width="0.9"/>
+      <path d="M36 50.5 q4 -1 8 0" stroke-opacity="0.26" stroke-width="0.9"/>
+    </g>
+    <line x1="7" y1="28" x2="57" y2="28" stroke="#4a3f2f" stroke-opacity="0.45" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+  </g>
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#4a3f2f" stroke-width="1.6"/>
+  <rect x="7.5" y="7.5" width="49" height="49" rx="8" fill="none" stroke="#8b7759" stroke-width="0.9"/>
+  <g fill="#3d5a42"><circle cx="12.6" cy="12.6" r="1.4"/><circle cx="51.4" cy="12.6" r="1.4"/></g>
+</svg>

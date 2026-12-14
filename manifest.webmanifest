@@ -1,0 +1,17 @@
+{
+  "name": "River",
+  "short_name": "River",
+  "description": "The Rogue as moving water, live from the USGS river gauges. The water rises to today's flow against every past year on this date, runs faster when the river does, and turns silty when it's high. Pick any gauge on the Rogue, Applegate, Illinois or Chetco.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f3e9",
+  "theme_color": "#f7f3e9",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
