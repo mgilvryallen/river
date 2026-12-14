@@ -29,6 +29,7 @@ list to match (it's only shown if the manifest can't be read).
   lake elevation (62614, 62615, 72275, 00062) or gage height (00065), in plain feet. Lakes (site type LK, or an
   elevation code) lie still.
   The old `waterservices.usgs.gov` is being shut down in early 2027; don't go back to it.
+- Wildlife (`FAUNA`, `drawCreatures`): native species per 2-digit HUC region, read from the gauge's `hydrologic_unit_code` in `monitoring-locations` (cached as `river.where.{site}`; a rough lat/lon map stands in when there's none). Each entry's `where` tags (stream, lake, estuary, big, cold, columbia, coastbig, florida...) are checked against the site type, altitude, drainage area and today's flow and temperature in `fits()`. A small one comes every 35-95 s (first after 12-28 s), a big fish or mammal every 200-460 s (first after 70-160 s). Fish are drawn through the water, mammals and alligators at the surface with a ripple wake. `?creatures=often` shows them every few seconds; `?only=otter` shows just species whose name contains that text, from any region. `River.wildlife` holds the state.
 - Keep requests few: without a key the USGS allows only light use. Everything is cached in
   `localStorage` (`river.*`) so the page opens offline with the last readings.
 - `window.River` is the seam for a sound layer: `addLayer({ update(state), frame(dt, state, motion) })`.

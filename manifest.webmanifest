@@ -1,7 +1,7 @@
 {
   "name": "River",
   "short_name": "River",
-  "description": "Any river, lake or creek in the U.S. as moving water, live from the USGS gauges. The water rises to today's reading against every past year on this date, runs faster when a river does, and turns silty when it's high. Opens on the Rogue; search any other by name or find the ones near you.",
+  "description": "Any river, lake or creek in the U.S. as moving water, live from the USGS gauges. The water rises to today's reading against every past year on this date, runs faster when a river does, and turns silty when it's high. Now and then a fish native to that water swims by, and once in a while a salmon, a sturgeon or an otter. Opens on the Rogue; search any other by name or find the ones near you.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
